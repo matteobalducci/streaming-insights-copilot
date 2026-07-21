@@ -1,0 +1,61 @@
+"""Tests for the guardrails and the end-to-end execution path.
+
+No Anthropic API key required: the SQL generator is stubbed, so these exercise
+validation + DuckDB execution deterministically (and run in CI).
+"""
+
+import pytest
+
+from copilot import Copilot, UnsafeQueryError, validate_sql
+from copilot.guardrails import enforce_limit
+
+
+# --- guardrails -------------------------------------------------------
+def test_allows_plain_select():
+    assert validate_sql("SELECT stream_source FROM fct_streams").lower().startswith("select")
+
+
+def test_allows_cte():
+    validate_sql("WITH x AS (SELECT 1 FROM dim_track) SELECT * FROM x")
+
+
+@pytest.mark.parametrize("bad", [
+    "DROP TABLE fct_streams",
+    "DELETE FROM dim_track",
+    "UPDATE fct_streams SET is_skipped = TRUE",
+    "SELECT 1; DELETE FROM dim_track",          # stacked statement
+    "INSERT INTO dim_track VALUES (1)",
+    "SELECT * FROM secret_users",               # not in the allow-list
+    "",
+])
+def test_rejects_unsafe(bad):
+    with pytest.raises(UnsafeQueryError):
+        validate_sql(bad)
+
+
+def test_enforce_limit_adds_and_respects():
+    assert "LIMIT 1000" in enforce_limit("SELECT 1 FROM dim_track")
+    assert enforce_limit("SELECT 1 FROM dim_track LIMIT 5").count("LIMIT") == 1
+
+
+# --- end-to-end (stubbed LLM, real DuckDB) ----------------------------
+def _stub(sql):
+    return lambda q, d: {"sql": sql, "explanation": "test"}
+
+
+def test_ask_runs_query_on_sample():
+    cop = Copilot(sql_generator=_stub(
+        "SELECT stream_source, AVG(CAST(is_skipped AS INT)) AS skip "
+        "FROM fct_streams GROUP BY stream_source"
+    ))
+    ans = cop.ask("skip rate by source")
+    assert set(ans.rows["stream_source"]) == {"Algorithmic", "Editorial", "Radio", "Search"}
+    # The dataset's defining property: algorithmic sources are skipped most.
+    by = ans.rows.set_index("stream_source")["skip"]
+    assert by["Algorithmic"] > by["Editorial"]
+
+
+def test_ask_blocks_unsafe_generation():
+    cop = Copilot(sql_generator=_stub("DROP TABLE fct_streams"))
+    with pytest.raises(UnsafeQueryError):
+        cop.ask("delete everything")

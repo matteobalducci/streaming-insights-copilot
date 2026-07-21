@@ -1,0 +1,15 @@
+# Copilot core
+anthropic>=0.40
+duckdb>=0.10
+pandas>=2.0
+streamlit>=1.30
+
+# Predictive model
+scikit-learn>=1.2
+numpy>=1.24
+
+# Optional: BigQuery backend (set COPILOT_BACKEND=bigquery)
+# google-cloud-bigquery>=3.11
+
+# Dev
+pytest>=7.0
