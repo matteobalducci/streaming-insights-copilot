@@ -33,6 +33,7 @@ class DuckDBBackend(Backend):
 
         self.con = duckdb.connect(database=":memory:")
         self.con.execute(f"CREATE VIEW fct_streams  AS SELECT * FROM read_csv_auto('{fact}')")
+        self.con.execute(f"CREATE VIEW dim_user     AS SELECT * FROM read_csv_auto('{os.path.join(data_dir, 'D_Users.csv')}')")
         self.con.execute(f"CREATE VIEW dim_track    AS SELECT * FROM read_csv_auto('{os.path.join(data_dir, 'D_Tracks.csv')}')")
         self.con.execute(f"CREATE VIEW dim_platform AS SELECT * FROM read_csv_auto('{os.path.join(data_dir, 'D_Platform.csv')}')")
         self.con.execute(f"CREATE VIEW dim_time     AS SELECT * FROM read_csv_auto('{os.path.join(data_dir, 'D_Time.csv')}')")
@@ -56,7 +57,7 @@ class BigQueryBackend(Backend):
 
     def run(self, sql: str) -> pd.DataFrame:
         # Qualify bare table names with project.dataset for BigQuery.
-        for t in ("fct_streams", "dim_track", "dim_platform", "dim_time"):
+        for t in ("fct_streams", "dim_user", "dim_track", "dim_platform", "dim_time"):
             sql = sql.replace(f"`streaming.{t}`", f"`{self.project}.{self.dataset}.{t}`")
         return self.client.query(sql).to_dataframe()
 

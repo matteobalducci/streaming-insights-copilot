@@ -52,7 +52,7 @@ make ask Q="compare subscribers vs free users by streams per user"
 - **[`engine.py`](copilot/engine.py)** — orchestrates NL → SQL → validate → run. The SQL generator is **injected**, so the whole path is testable without an API key.
 
 ### 2. Skip-prediction model (`models/`)
-A `HistGradientBoostingClassifier` predicting **"will this stream be skipped?"** — the ML backbone of a recommender. Balanced for class imbalance, evaluated honestly (ROC-AUC ≈ 0.66, ~64% skip recall), with permutation importance confirming **stream source** as the dominant signal. Details → [`models/README.md`](models/README.md).
+A `HistGradientBoostingClassifier` predicting **"will this stream be skipped?"** — the ML backbone of a recommender. Balanced for class imbalance, evaluated honestly (ROC-AUC ≈ 0.63, ~55% skip recall), with permutation importance confirming **stream source** as the dominant signal (0.11) and device type second. Details → [`models/README.md`](models/README.md).
 
 ---
 

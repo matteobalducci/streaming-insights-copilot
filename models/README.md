@@ -6,14 +6,16 @@ can stop serving tracks a user is about to abandon.
 
 - **Model:** `HistGradientBoostingClassifier` in a scikit-learn `Pipeline`
   (one-hot encoding for categoricals), with **balanced class weights** because
-  skips are the ~25% minority class.
-- **Features:** stream source, genre, listen hour, subscriber flag, frontline
-  flag, weekend flag.
-- **Evaluation (100k-row sample, held-out 25%):** ROC-AUC ≈ **0.66**;
-  the model catches ~**64%** of skips (recall on the minority class) after
-  balancing. Permutation importance shows **stream source** is the dominant
-  signal — the same finding the analytics layer surfaces (algorithmic
-  discovery is skipped far more than user-driven sources).
+  skips are the ~30% minority class.
+- **Features:** discovery source, device type, connection type, genre,
+  subscription plan, listen hour, and audio features (energy, valence,
+  danceability) — joined from the user and track dimensions.
+- **Evaluation (100k-row sample, held-out 25%):** ROC-AUC ≈ **0.63**; the model
+  catches ~**55%** of skips (recall on the minority class) after balancing.
+  Permutation importance shows **stream source** is by far the dominant signal
+  (0.11) with device type second (0.01) — the same finding the analytics layer
+  and the Power BI Key Influencers surface (algorithmic discovery is skipped
+  ~42% vs ~22% for user-driven sources).
 
 ```bash
 python models/train_skip_model.py            # runs on the sample

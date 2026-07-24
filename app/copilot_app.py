@@ -22,10 +22,10 @@ st.caption("Ask questions about the streaming data in plain English — Claude w
 
 EXAMPLES = [
     "What is the skip rate by discovery source?",
-    "Which genres have the highest completion rate?",
+    "Skip rate by device type — where do users skip most?",
+    "Revenue and RPM by subscription plan",
     "How do monthly streams change across the year?",
-    "Compare subscribers vs free users by streams per user.",
-    "Which platform has the lowest skip rate?",
+    "Which genres have the highest completion rate?",
 ]
 
 

@@ -49,10 +49,20 @@ def test_ask_runs_query_on_sample():
         "FROM fct_streams GROUP BY stream_source"
     ))
     ans = cop.ask("skip rate by source")
-    assert set(ans.rows["stream_source"]) == {"Algorithmic", "Editorial", "Radio", "Search"}
+    assert set(ans.rows["stream_source"]) == {"Algorithmic", "Editorial", "Search"}
     # The dataset's defining property: algorithmic sources are skipped most.
     by = ans.rows.set_index("stream_source")["skip"]
     assert by["Algorithmic"] > by["Editorial"]
+
+
+def test_ask_joins_user_dimension():
+    cop = Copilot(sql_generator=_stub(
+        "SELECT u.subscription_plan, COUNT(*) AS n "
+        "FROM fct_streams s JOIN dim_user u ON s.user_id = u.user_id "
+        "GROUP BY u.subscription_plan"
+    ))
+    ans = cop.ask("streams by subscription plan")
+    assert "Free" in set(ans.rows["subscription_plan"])
 
 
 def test_ask_blocks_unsafe_generation():
