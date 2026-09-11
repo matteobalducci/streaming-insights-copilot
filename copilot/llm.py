@@ -15,7 +15,7 @@ from .schema import schema_for
 
 # Default to the most capable model; override with COPILOT_MODEL (e.g. a cheaper
 # model for high-volume use).
-DEFAULT_MODEL = os.environ.get("COPILOT_MODEL", "claude-opus-4-8")
+DEFAULT_MODEL = os.environ.get("COPILOT_MODEL", "claude-opus-5")
 
 _OUTPUT_SCHEMA = {
     "type": "object",

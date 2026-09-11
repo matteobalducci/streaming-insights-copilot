@@ -35,7 +35,7 @@ class Copilot:
 
     def ask(self, question: str, max_rows: int = 1000) -> Answer:
         result = self.generate(question, self.backend.dialect)
-        sql = validate_sql(result["sql"])          # raises on unsafe SQL
-        sql = enforce_limit(sql, max_rows)
+        sql = validate_sql(result["sql"], dialect=self.backend.dialect)  # raises on unsafe SQL
+        sql = enforce_limit(sql, max_rows, dialect=self.backend.dialect)
         rows = self.backend.run(sql)
         return Answer(question=question, sql=sql, explanation=result.get("explanation", ""), rows=rows)

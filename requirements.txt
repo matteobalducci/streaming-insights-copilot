@@ -3,6 +3,7 @@ anthropic>=0.40
 duckdb>=0.10
 pandas>=2.0
 streamlit>=1.30
+sqlglot>=25.0   # parses generated SQL into an AST for the guardrail layer
 
 # Predictive model
 scikit-learn>=1.2

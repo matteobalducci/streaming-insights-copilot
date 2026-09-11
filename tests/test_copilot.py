@@ -38,6 +38,37 @@ def test_enforce_limit_adds_and_respects():
     assert enforce_limit("SELECT 1 FROM dim_track LIMIT 5").count("LIMIT") == 1
 
 
+# --- guardrail bypasses found in the 11/09 checkup audit ---------------
+def test_rejects_comma_join_to_unlisted_table():
+    # A regex that only checks identifiers after FROM/JOIN never sees the
+    # second table in a comma join — this used to sail through validation.
+    with pytest.raises(UnsafeQueryError):
+        validate_sql("SELECT * FROM fct_streams, dim_user_secret")
+
+
+def test_rejects_table_reached_through_subquery():
+    with pytest.raises(UnsafeQueryError):
+        validate_sql(
+            "SELECT a.user_id FROM fct_streams a, information_schema.tables b"
+        )
+
+
+def test_allows_semicolon_inside_a_string_literal():
+    # A naive `";" in sql` check used to reject this as "multiple statements"
+    # even though it's one valid query with a semicolon inside a literal.
+    validate_sql("SELECT 'a;b' AS x")
+
+
+def test_enforce_limit_counts_inner_subquery_limit_separately():
+    # A subquery's own LIMIT caps the subquery, not the outer result set —
+    # the old `\blimit\b` search anywhere in the string treated it as if the
+    # outer query already had a cap, and skipped adding one.
+    capped = enforce_limit(
+        "SELECT * FROM (SELECT * FROM fct_streams LIMIT 5) t JOIN dim_user u ON 1=1"
+    )
+    assert "LIMIT 1000" in capped
+
+
 # --- end-to-end (stubbed LLM, real DuckDB) ----------------------------
 def _stub(sql):
     return lambda q, d: {"sql": sql, "explanation": "test"}
