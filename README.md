@@ -47,7 +47,7 @@ make ask Q="compare subscribers vs free users by streams per user"
 
 ### 1. Text-to-SQL Copilot (`copilot/`)
 - **[`llm.py`](copilot/llm.py)** — Claude turns a question into SQL, using the star-schema description as a cached system prompt and **structured outputs** (`{sql, explanation}`) so there's nothing to scrape.
-- **[`guardrails.py`](copilot/guardrails.py)** — the part that makes text-to-SQL *safe*: single-statement, SELECT-only, DML/DDL keywords blocked, and a table **allow-list** (CTEs recognized). Every generated query passes through this before it touches a backend.
+- **[`guardrails.py`](copilot/guardrails.py)** — the part that makes text-to-SQL *safe*: parses every query into a real AST with **sqlglot** (not regexes) and enforces single-statement, SELECT-only, a table **allow-list** scoped to our own project/dataset (CTEs recognized), and a block on table-valued or unrecognized function calls — so a query can't read local files or the network (`read_csv_auto('/etc/passwd')`), leak engine/session metadata (`version()`, `current_database()`), or reach a same-named table in someone else's BigQuery project. Every generated query passes through this before it touches a backend.
 - **[`backends.py`](copilot/backends.py)** — DuckDB (local, zero-setup) or BigQuery (production), same interface.
 - **[`engine.py`](copilot/engine.py)** — orchestrates NL → SQL → validate → run. The SQL generator is **injected**, so the whole path is testable without an API key.
 
@@ -62,7 +62,7 @@ The guardrails and the DuckDB execution path run in CI on every push (a stubbed
 SQL generator means **no API key is needed** to test), plus a training smoke-test.
 
 ```bash
-make test        # 12 tests: guardrails + end-to-end execution
+make test        # 53 tests: guardrails + end-to-end execution
 ```
 
 ---

@@ -40,7 +40,7 @@ with st.sidebar:
         if st.button(ex, use_container_width=True):
             st.session_state["question"] = ex
     st.divider()
-    st.caption(f"Backend: `{os.environ.get('COPILOT_BACKEND', 'duckdb')}`  ·  Model: `{os.environ.get('COPILOT_MODEL', 'claude-opus-4-8')}`")
+    st.caption(f"Backend: `{os.environ.get('COPILOT_BACKEND', 'duckdb')}`  ·  Model: `{os.environ.get('COPILOT_MODEL', 'claude-opus-5')}`")
 
 question = st.text_input("Your question", value=st.session_state.get("question", EXAMPLES[0]))
 
